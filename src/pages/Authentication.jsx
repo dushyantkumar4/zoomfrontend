@@ -22,11 +22,11 @@ const defaultTheme = createTheme();
 
 export default function Authentication() {
   const router = useNavigate();
-  const [username, setUsername] = React.useState();
-  const [password, setPassword] = React.useState();
-  const [name, setName] = React.useState();
+  const [username, setUsername] = React.useState("");
+  const [password, setPassword] = React.useState("");
+  const [name, setName] = React.useState("");
   const [error, setError] = React.useState();
-  const [message, setMessage] = React.useState();
+  const [message, setMessage] = React.useState("");
 
   const [formState, setFormState] = React.useState(0);
 
@@ -37,8 +37,13 @@ export default function Authentication() {
   let handleAuth = async () => {
     try {
       if (formState === 0) {
-        await handleLogin(username, password);
-        router("/");
+        let result = await handleLogin(username, password);
+        setUsername("");
+        setMessage(result);
+        setOpen(true);
+        setError("");
+        setPassword("");
+        router("/landing");
       }
       if (formState === 1) {
         let result = await handleRegister(name, username, password);
@@ -51,24 +56,25 @@ export default function Authentication() {
         setPassword("");
       }
     } catch (err) {
-      console.log(err);
-      let message = err.response.data.message;
+      const message = err?.response?.data?.message || "Something went wrong";
       setError(message);
     }
   };
 
   return (
     <ThemeProvider theme={defaultTheme}>
-      <Grid container component="main" sx={{ height: "100vh" }}>
+      <Grid
+        container
+        component="main"
+        sx={{ height: "100vh" }}
+        className="pt-21"
+      >
         <CssBaseline />
         <Grid
           item
-          xs={false}
-          sm={4}
-          md={7}
+          size={{ sm: 4, md: 7 }}
           sx={{
-            backgroundImage:
-              "url(https://images.unsplash.com/photo-1626808642875-0aa545482dfb?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D)",
+            backgroundImage: `url(https://plus.unsplash.com/premium_photo-1720192861639-1524439fc166?q=80&w=2070&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D)`,
             backgroundRepeat: "no-repeat",
             backgroundColor: (t) =>
               t.palette.mode === "light"
@@ -78,7 +84,13 @@ export default function Authentication() {
             backgroundPosition: "center",
           }}
         />
-        <Grid item xs={12} sm={8} md={5} component={Paper} elevation={6} square>
+        <Grid
+          item
+          size={{ xs: 12, sm: 8, md: 5 }}
+          component={Paper}
+          elevation={6}
+          square
+        >
           <Box
             sx={{
               my: 8,

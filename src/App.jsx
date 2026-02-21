@@ -5,6 +5,8 @@ import Landing from "./pages/landing";
 import Authentication from "./pages/Authentication.jsx";
 import Layout from "./pages/Layout.jsx";
 import { AuthProvider } from "./contexts/Authcontext.jsx";
+import VideoMeet from "./pages/VideoMeet.jsx";
+
 
 const router = createBrowserRouter([
   {
@@ -12,13 +14,17 @@ const router = createBrowserRouter([
     element: <Layout />,
     children: [
       {
-        path: "/",
+        path: "/landing",
         element: <Landing />,
       },
       {
         path: "auth",
         element: <Authentication />,
       },
+      {
+        path:":url",
+        element:<VideoMeet/>
+      }
     ],
   },
 ]);
