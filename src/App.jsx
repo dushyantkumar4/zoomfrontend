@@ -1,11 +1,12 @@
 import React from "react";
-import "./App.css";
 import { createBrowserRouter, RouterProvider } from "react-router-dom";
 import Landing from "./pages/landing";
 import Authentication from "./pages/Authentication.jsx";
 import Layout from "./pages/Layout.jsx";
 import { AuthProvider } from "./contexts/Authcontext.jsx";
 import VideoMeet from "./pages/VideoMeet.jsx";
+import Lobby from "./screens/Lobby.jsx";
+import SocketProvider from "./contexts/SocketProvider.jsx";
 
 
 const router = createBrowserRouter([
@@ -14,7 +15,11 @@ const router = createBrowserRouter([
     element: <Layout />,
     children: [
       {
-        path: "/landing",
+        path:"lobby",
+        element:<Lobby/>
+      },
+      {
+        path: "landing",
         element: <Landing />,
       },
       {
@@ -32,9 +37,9 @@ const router = createBrowserRouter([
 const App = () => {
   return (
     <div className="">
-      <AuthProvider>
+      <SocketProvider>
         <RouterProvider router={router} />
-      </AuthProvider>
+      </SocketProvider>
     </div>
   );
 };

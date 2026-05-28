@@ -1,14 +1,17 @@
-import React from 'react'
-import { Outlet } from 'react-router-dom'
-import Navbar from './Navbar'
+import React from "react";
+import { Outlet } from "react-router-dom";
+import Navbar from "./Navbar";
 
 const Layout = () => {
   return (
-    <div className=''>
-        <Navbar/>
-        <Outlet/>
-    </div>
-  )
-}
+    <div className="flex flex-col">
+      <div className="mb-20">
+        <Navbar />
+      </div>
 
-export default Layout
+      <Outlet />
+    </div>
+  );
+};
+
+export default Layout;
