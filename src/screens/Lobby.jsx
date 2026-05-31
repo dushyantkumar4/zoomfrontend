@@ -1,12 +1,13 @@
-import React, { useState, useCallback } from "react";
+import React, { useState, useCallback, useEffect } from "react";
 import { useSocket } from "../contexts/SocketProvider.jsx";
+import { useNavigate } from "react-router-dom";
 
 const Lobby = () => {
   const [email, setEmail] = useState("");
   const [room, setRoom] = useState("");
+  const navigate = useNavigate();
 
   const { socket } = useSocket();
-  
 
   const handleSubmit = useCallback(
     (e) => {
@@ -15,6 +16,16 @@ const Lobby = () => {
     },
     [email, room, socket],
   );
+
+  const handleJoinRoom = useCallback((data) => {
+    const { email, room } = data;
+    navigate(`/room/${room}`)
+  }, [navigate]);
+
+  useEffect(() => {
+    socket.on("room:join", handleJoinRoom);
+    return () => socket.off("room:join", handleJoinRoom);
+  }, [socket, handleJoinRoom]);
 
   return (
     <div className="">
@@ -44,7 +55,7 @@ const Lobby = () => {
             onChange={(e) => setRoom(e.target.value)}
           />
         </div>
-        <button type="" className="border px-5 py-2 rounded-lg">
+        <button type="" className="border px-5 py-2 bg-purple-200 rounded-lg">
           Join
         </button>
       </form>

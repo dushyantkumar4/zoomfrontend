@@ -1,191 +1,191 @@
-import { TextField, Button } from "@mui/material";
-import { useRef, useEffect, useState } from "react";
+// import { TextField, Button } from "@mui/material";
+// import { useRef, useEffect, useState } from "react";
 
-const server_url = "http://localhost:8080";
+// const server_url = "http://localhost:8080";
 
-let connections = {};
+// let connections = {};
 
-const peerConfigConnection = {
-  iceServers: [{ urls: "stun:stun.l.google.com:19302" }],
-};
+// const peerConfigConnection = {
+//   iceServers: [{ urls: "stun:stun.l.google.com:19302" }],
+// };
 
-function VideoMeet() {
-  let socketRef = useRef();
-  let socketIdRef = useRef();
-  let localVideoref = useRef();
+// function VideoMeet() {
+//   let socketRef = useRef();
+//   let socketIdRef = useRef();
+//   let localVideoref = useRef();
 
-  let [videoAvailable, setVideoAvailable] = useState(true);
+//   let [videoAvailable, setVideoAvailable] = useState(true);
 
-  let [audioAvailable, setAudioAvailable] = useState(true);
+//   let [audioAvailable, setAudioAvailable] = useState(true);
 
-  let [video, setVideo] = useState([]);
+//   let [video, setVideo] = useState([]);
 
-  let [audio, setAudio] = useState();
+//   let [audio, setAudio] = useState();
 
-  let [screen, setScreen] = useState();
+//   let [screen, setScreen] = useState();
 
-  let [showModal, setModal] = useState(true);
+//   let [showModal, setModal] = useState(true);
 
-  let [screenAvailable, setScreenAvailable] = useState();
+//   let [screenAvailable, setScreenAvailable] = useState();
 
-  let [messages, setMessages] = useState([]);
+//   let [messages, setMessages] = useState([]);
 
-  let [message, setMessage] = useState("");
+//   let [message, setMessage] = useState("");
 
-  let [newMessages, setNewMessages] = useState(3);
+//   let [newMessages, setNewMessages] = useState(3);
 
-  let [askForUsername, setAskForUsername] = useState(true);
+//   let [askForUsername, setAskForUsername] = useState(true);
 
-  let [username, setUsername] = useState("");
+//   let [username, setUsername] = useState("");
 
-  const videoRef = useRef([]);
+//   const videoRef = useRef([]);
 
-  let [videos, setVideos] = useState([]);
+//   let [videos, setVideos] = useState([]);
 
-  const getPermissions = async () => {
-    try {
-      const videoPermission = await navigator.mediaDevices.getUserMedia({
-        video: true,
-      });
-      if (videoPermission) {
-        setVideoAvailable(true);
-        console.log("Video permission granted");
-      } else {
-        setVideoAvailable(false);
-        console.log("Video permission denied");
-      }
+//   const getPermissions = async () => {
+//     try {
+//       const videoPermission = await navigator.mediaDevices.getUserMedia({
+//         video: true,
+//       });
+//       if (videoPermission) {
+//         setVideoAvailable(true);
+//         console.log("Video permission granted");
+//       } else {
+//         setVideoAvailable(false);
+//         console.log("Video permission denied");
+//       }
 
-      const audioPermission = await navigator.mediaDevices.getUserMedia({
-        audio: true,
-      });
-      if (audioPermission) {
-        setAudioAvailable(true);
-        console.log("Audio permission granted");
-      } else {
-        setAudioAvailable(false);
-        console.log("Audio permission denied");
-      }
+//       const audioPermission = await navigator.mediaDevices.getUserMedia({
+//         audio: true,
+//       });
+//       if (audioPermission) {
+//         setAudioAvailable(true);
+//         console.log("Audio permission granted");
+//       } else {
+//         setAudioAvailable(false);
+//         console.log("Audio permission denied");
+//       }
 
-      if (navigator.mediaDevices.getDisplayMedia) {
-        setScreenAvailable(true);
-      } else {
-        setScreenAvailable(false);
-      }
+//       if (navigator.mediaDevices.getDisplayMedia) {
+//         setScreenAvailable(true);
+//       } else {
+//         setScreenAvailable(false);
+//       }
 
-      if (videoAvailable || audioAvailable) {
-        const userMediaStream = await navigator.mediaDevices.getUserMedia({
-          video: videoAvailable,
-          audio: audioAvailable,
-        });
-        if (userMediaStream) {
-          window.localStream = userMediaStream;
-          if (localVideoref.current) {
-            localVideoref.current.srcObject = userMediaStream;
-          }
-        }
-      }
-    } catch (error) {
-      console.log(error);
-    }
-  };
+//       if (videoAvailable || audioAvailable) {
+//         const userMediaStream = await navigator.mediaDevices.getUserMedia({
+//           video: videoAvailable,
+//           audio: audioAvailable,
+//         });
+//         if (userMediaStream) {
+//           window.localStream = userMediaStream;
+//           if (localVideoref.current) {
+//             localVideoref.current.srcObject = userMediaStream;
+//           }
+//         }
+//       }
+//     } catch (error) {
+//       console.log(error);
+//     }
+//   };
 
-  let getUserMediaSuccess = (stream) => {
-    try {
-      window.localStream.getTracks().forEach((track) => track.stop());
-    } catch (e) {
-      console.log(e);
-    }
+//   let getUserMediaSuccess = (stream) => {
+//     try {
+//       window.localStream.getTracks().forEach((track) => track.stop());
+//     } catch (e) {
+//       console.log(e);
+//     }
 
-    window.localStream = stream;
-    localVideoref.current.srcObject = stream;
+//     window.localStream = stream;
+//     localVideoref.current.srcObject = stream;
 
-    for (let id in connections) {
-      if (id === socketIdRef.current) continue;
+//     for (let id in connections) {
+//       if (id === socketIdRef.current) continue;
 
-      connections[id].addStream(window.localStream);
+//       connections[id].addStream(window.localStream);
 
-      connections[id].createOffer().then((description) => {
-        console.log(description);
-        connections[id]
-          .setLocalDescription(description)
-          .then(() => {
-            socketRef.current.emit(
-              "signal",
-              id,
-              JSON.stringify({ sdp: connections[id].localDescription }),
-            );
-          })
-          .catch((e) => console.log(e));
-      });
-    }
-  };
+//       connections[id].createOffer().then((description) => {
+//         console.log(description);
+//         connections[id]
+//           .setLocalDescription(description)
+//           .then(() => {
+//             socketRef.current.emit(
+//               "signal",
+//               id,
+//               JSON.stringify({ sdp: connections[id].localDescription }),
+//             );
+//           })
+//           .catch((e) => console.log(e));
+//       });
+//     }
+//   };
 
-  let getUserMedia = () => {
-    if ((video && videoAvailable) || (audio && audioAvailable)) {
-      navigator.mediaDevices
-        .getUserMedia({ video: video, audio: audio })
-        .then(getUserMediaSuccess)
-        .then((stream) => {})
-        .catch((e) => console.log(e));
-    } else {
-      try {
-        let track = localVideoref.current.srcObject.getTracks();
-        track.forEach((track) => track.stop());
-      } catch (err) {
-        console.log(err);
-      }
-    }
-  };
+//   let getUserMedia = () => {
+//     if ((video && videoAvailable) || (audio && audioAvailable)) {
+//       navigator.mediaDevices
+//         .getUserMedia({ video: video, audio: audio })
+//         .then(getUserMediaSuccess)
+//         .then((stream) => {})
+//         .catch((e) => console.log(e));
+//     } else {
+//       try {
+//         let track = localVideoref.current.srcObject.getTracks();
+//         track.forEach((track) => track.stop());
+//       } catch (err) {
+//         console.log(err);
+//       }
+//     }
+//   };
 
 
-  const connectToSocketServer =()=>{}
+//   const connectToSocketServer =()=>{}
 
-  useEffect(() => {
-    getPermissions();
-  }, []);
+//   useEffect(() => {
+//     getPermissions();
+//   }, []);
 
-  useEffect(() => {
-    if (video !== undefined && audio !== undefined) {
-      getUserMedia();
-      console.log("SET STATE HAS ", video, audio);
-    }
-  }, [video, audio]);
+//   useEffect(() => {
+//     if (video !== undefined && audio !== undefined) {
+//       getUserMedia();
+//       console.log("SET STATE HAS ", video, audio);
+//     }
+//   }, [video, audio]);
 
-  let getMedia = async () => {
-    setVideo(videoAvailable);
-    setAudio(audioAvailable);
-    connectToSocketServer();
-  };
+//   let getMedia = async () => {
+//     setVideo(videoAvailable);
+//     setAudio(audioAvailable);
+//     connectToSocketServer();
+//   };
 
-  let connect = ()=>{
-    setAskForUsername(false);
-    getMedia();
-  }
+//   let connect = ()=>{
+//     setAskForUsername(false);
+//     getMedia();
+//   }
 
-  return (
-    <div className="pt-25">
-      {askForUsername === true ? (
-        <div>
-          <h2>Enter into Lobby</h2>
-          <TextField
-            id="outlined-basic"
-            label="Username"
-            variant="outlined"
-            value={username}
-            onChange={(e) => setUsername(e.target.value)}
-          />
-          <Button variant="contained" onClick={connect}>
-            Connect
-          </Button>
-          <div>
-            <video ref={localVideoref} autoPlay muted></video>
-          </div>
-        </div>
-      ) : (
-        <></>
-      )}
-    </div>
-  );
-}
+//   return (
+//     <div className="pt-25">
+//       {askForUsername === true ? (
+//         <div>
+//           <h2>Enter into Lobby</h2>
+//           <TextField
+//             id="outlined-basic"
+//             label="Username"
+//             variant="outlined"
+//             value={username}
+//             onChange={(e) => setUsername(e.target.value)}
+//           />
+//           <Button variant="contained" onClick={connect}>
+//             Connect
+//           </Button>
+//           <div>
+//             <video ref={localVideoref} autoPlay muted></video>
+//           </div>
+//         </div>
+//       ) : (
+//         <></>
+//       )}
+//     </div>
+//   );
+// }
 
-export default VideoMeet;
+// export default VideoMeet;

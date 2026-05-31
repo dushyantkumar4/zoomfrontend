@@ -4,9 +4,10 @@ import Landing from "./pages/landing";
 import Authentication from "./pages/Authentication.jsx";
 import Layout from "./pages/Layout.jsx";
 import { AuthProvider } from "./contexts/Authcontext.jsx";
-import VideoMeet from "./pages/VideoMeet.jsx";
+// import VideoMeet from "./pages/VideoMeet.jsx";
 import Lobby from "./screens/Lobby.jsx";
 import SocketProvider from "./contexts/SocketProvider.jsx";
+import Room from "./screens/Room.jsx";
 
 
 const router = createBrowserRouter([
@@ -19,6 +20,10 @@ const router = createBrowserRouter([
         element:<Lobby/>
       },
       {
+        path:"room/:roomid",
+        element:<Room/>
+      },
+      {
         path: "landing",
         element: <Landing />,
       },
@@ -26,10 +31,6 @@ const router = createBrowserRouter([
         path: "auth",
         element: <Authentication />,
       },
-      {
-        path:":url",
-        element:<VideoMeet/>
-      }
     ],
   },
 ]);
